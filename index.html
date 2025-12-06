@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Keeper of Time | Interactive Story</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2a1b3d;
+            --secondary-color: #44318d;
+            --accent-color: #e94560;
+            --time-color: #8265a7;
+            --text-color: #f5f5f5;
+            --highlight-color: #ffd166;
+            --panel-bg: rgba(26, 15, 43, 0.85);
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(133, 94, 191, 0.15) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(233, 69, 96, 0.1) 0%, transparent 20%);
+        }
+
+        /* Rain effect */
+        #rain-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .raindrop {
+            position: absolute;
+            width: 2px;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, rgba(130, 101, 167, 0.7));
+            border-radius: 0 0 10px 10px;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100px); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+
+        /* Header */
+        header {
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, var(--highlight-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(233, 69, 96, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--time-color);
+            font-style: italic;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Main container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Story sections */
+        .story-section {
+            background-color: var(--panel-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-left: 5px solid var(--accent-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .story-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background-color: var(--secondary-color);
+            color: var(--highlight-color);
+            border-radius: 50%;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--highlight-color);
+        }
+
+        .section-content {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-content p {
+            margin-bottom: 1rem;
+        }
+
+        /* Image and visual elements */
+        .section-visual {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 2rem;
+            align-items: center;
+        }
+
+        .visual-container {
+            flex: 1;
+            min-width: 300px;
+            height: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .visual-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .visual-container:hover .visual-img {
+            transform: scale(1.05);
+        }
+
+        .visual-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 0.8rem;
+            font-size: 0.9rem;
+            color: var(--highlight-color);
+        }
+
+        /* Interactive elements */
+        .interactive-element {
+            background-color: rgba(68, 49, 141, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 1px solid var(--time-color);
+        }
+
+        .interactive-title {
+            display: flex;
+            align-items: center;
+            color: var(--highlight-color);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .interactive-title i {
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .control-btn {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .control-btn:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .slider-container {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .time-slider {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: linear-gradient(to right, var(--secondary-color), var(--accent-color));
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .time-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--highlight-color);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 209, 102, 0.8);
+        }
+
+        /* Clock display */
+        .clock-display {
+            text-align: center;
+            padding: 2rem;
+            background-color: rgba(42, 27, 61, 0.7);
+            border-radius: 15px;
+            margin-top: 2rem;
+            border: 2px solid var(--time-color);
+        }
+
+        .clock-title {
+            font-size: 1.5rem;
+            color: var(--highlight-color);
+            margin-bottom: 1rem;
+        }
+
+        #world-clock {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-shadow: 0 0 15px rgba(233, 69, 96, 0.7);
+            font-family: 'Courier New', monospace;
+            margin-bottom: 0.5rem;
+        }
+
+        #current-moment {
+            font-size: 1.2rem;
+            color: var(--time-color);
+            font-style: italic;
+            min-height: 30px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            color: var(--time-color);
+            border-top: 1px solid rgba(130, 101, 167, 0.3);
+            font-size: 0.9rem;
+        }
+
+        .footer-icons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .footer-icons a {
+            color: var(--time-color);
+            transition: color 0.3s ease;
+        }
+
+        .footer-icons a:hover {
+            color: var(--accent-color);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .story-section {
+                padding: 1.5rem;
+            }
+            
+            .section-visual {
+                flex-direction: column;
+            }
+            
+            .visual-container {
+                min-width: 100%;
+            }
+            
+            #world-clock {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Animation for time slowing effect */
+        @keyframes slowTime {
+            0% { animation-duration: 0.5s; }
+            100% { animation-duration: 5s; }
+        }
+
+        .slow-time .raindrop {
+            animation-duration: 5s !important;
+        }
+
+        .slow-time .section-content {
+            animation: slowText 10s linear infinite;
+        }
+
+        @keyframes slowText {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Rain effect container -->
+    <div id="rain-container"></div>
+
+    <!-- Header -->
+    <header>
+        <h1><i class="fas fa-clock"></i> The Keeper of Time</h1>
+        <p class="subtitle">In a city that had forgotten its own name, time was getting tired. A story of Zara, the clockmaker's daughter, and the day the rain began to fall in slow motion.</p>
+    </header>
+
+    <!-- Main content -->
+    <div class="container">
+        <!-- Section 1: The Slowing Rain -->
+        <section class="story-section" id="section1">
+            <div class="section-header">
+                <div class="section-number">1</div>
+                <h2 class="section-title">The Slowing Rain</h2>
+            </div>
+            <div class="section-content">
+                <p>In a city that had forgotten its own name, rain fell in slow motion. It was Zara who first noticed—while others hurried under newspapers and briefcases, she stood at a bus stop, watching each droplet hang in the air like a tiny chandelier before finally touching the ground.</p>
+                <p>“It’s been slowing for a week,” a voice said beside her. An old man in a patched velvet coat held out a pocket watch without hands. “Time is getting… tired.”</p>
+                <p>Zara, a clockmaker's daughter who repaired watches but couldn't fix her own grief, felt a strange thrill. The city had been grayscale since her mother's passing, but this was different—a tangible mystery.</p>
+            </div>
+            <div class="section-visual">
+                <div class="visual-container">
+                    <img src="https://images.unsplash.com/photo-1519692933481-e162a57d6721?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Slow motion rain in a city" class="visual-img">
+                    <div class="visual-caption">Rain falling in slow motion - each droplet a tiny chandelier</div>
+                </div>
+                <div class="visual-container">
+                    <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Old pocket watch without hands" class="visual-img">
+                    <div class="visual-caption">The old man's pocket watch without hands</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: The Clockmaker's Daughter -->
+        <section class="story-section" id="section2">
+            <div class="section-header">
+                <div class="section-number">2</div>
+                <h2 class="section-title">The Clockmaker's Daughter</h2>
+            </div>
+            <div class="section-content">
+                <p>The next day, the rain fell even slower. By afternoon, birds hung mid-flap in the sky, and the river's current moved like syrup. People began to panic, but Zara walked to her father's silent clock shop and took her mother's last unfinished project: a hummingbird automaton with jeweled wings.</p>
+                <p>As she worked, something shifted. The tiny gears she touched seemed to <em>spin faster</em>. A sphere of normal time—a bubble of ticking clocks and falling rain—formed around her workbench.</p>
+                <p>That's when she found the note, hidden inside the hummingbird's copper chest:</p>
+                <p class="interactive-element" style="font-style: italic; color: var(--highlight-color); text-align: center; padding: 1rem;">"When time unravels, find the Keeper at the heart of the stilled city."</p>
+            </div>
+            <div class="section-visual">
+                <div class="visual-container">
+                    <img src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1632&q=80" alt="Clockmaker's workshop" class="visual-img">
+                    <div class="visual-caption">Zara's father's clock shop, filled with silent timepieces</div>
+                </div>
+                <div class="visual-container">
+                    <img src="https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1469&q=80" alt="Hummingbird automaton" class="visual-img">
+                    <div class="visual-caption">The hummingbird automaton with jeweled wings</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: The Heart of the City -->
+        <section class="story-section" id="section3">
+            <div class="section-header">
+                <div class="section-number">3</div>
+                <h2 class="section-title">The Heart of the City</h2>
+            </div>
+            <div class="section-content">
+                <p>The heart, she knew, was the old astronomical clock in the city square—a monstrous, ancient thing her mother had loved. By the time she reached it, time had nearly stopped entirely. The world was a frozen painting, silent and still.</p>
+                <p>Beneath the clock, a figure waited—the Keeper. Not an old sage, but a girl her age, dressed in a coat of woven shadows.</p>
+                <p>"Your mother was my apprentice," the Keeper said, her voice the sound of winding gears. "Time isn't breaking. It's <em>holding its breath</em>. It's waiting for you to finish what she started."</p>
+                <p>Zara's mother had been building a new heart for the world-clock—not to control time, but to remind it how to move. To give it rhythm, meaning, <em>story</em> again.</p>
+            </div>
+            <div class="section-visual">
+                <div class="visual-container">
+                    <img src="https://images.unsplash.com/photo-1515586838455-8f8f940d6853?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1493&q=80" alt="Astronomical clock" class="visual-img">
+                    <div class="visual-caption">The ancient astronomical clock at the city's heart</div>
+                </div>
+                <div class="visual-container">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1374&q=80" alt="The Keeper" class="visual-img">
+                    <div class="visual-caption">The Keeper, dressed in a coat of woven shadows</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: The New Rhythm of Time -->
+        <section class="story-section" id="section4">
+            <div class="section-header">
+                <div class="section-number">4</div>
+                <h2 class="section-title">The New Rhythm of Time</h2>
+            </div>
+            <div class="section-content">
+                <p>With the frozen city as her workshop, Zara began to work. She didn't just install the hummingbird automaton—she improved it, adding tiny chambers that held memories: her mother's laughter, the scent of rain on pavement, the warmth of a held hand. She understood now. Time wasn't just measurement; it was the container for feeling.</p>
+                <p>As the final gear clicked into place, the great clock shuddered. Then, it began to beat—a deep, resonant <em>tock-tick</em> that reversed the usual order. First the moment, then the memory.</p>
+                <p>The frozen raindrops fell. The birds completed their flaps. A breath Zara didn't know she was holding escaped her lips.</p>
+                <p>Time didn't just restart—it <em>blossomed</em>. The grayscale city flushed with color: the gold of forgotten streetlamps, the deep green of park leaves, the russet red of old bricks.</p>
+            </div>
+            <div class="section-visual">
+                <div class="visual-container">
+                    <img src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1635&q=80" alt="Gears and mechanisms" class="visual-img">
+                    <div class="visual-caption">The intricate gears of the world-clock's new heart</div>
+                </div>
+                <div class="visual-container">
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="City coming to life with color" class="visual-img">
+                    <div class="visual-caption">The city blossoming with color as time restarted</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive section -->
+        <section class="story-section">
+            <div class="section-header">
+                <div class="section-number"><i class="fas fa-magic"></i></div>
+                <h2 class="section-title">Interact with Time</h2>
+            </div>
+            <div class="section-content">
+                <p>Experience Zara's world. Control the flow of time and witness how the city's clocks now show not just the hour, but also a perfect moment happening somewhere within it.</p>
+                
+                <div class="interactive-element">
+                    <div class="interactive-title">
+                        <i class="fas fa-tachometer-alt"></i> Control Time's Flow
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Fast Time</span>
+                            <span id="time-speed-label">Normal Time</span>
+                            <span>Slow Time</span>
+                        </div>
+                        <input type="range" min="1" max="100" value="50" class="time-slider" id="time-slider">
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="control-btn" id="freeze-btn">
+                            <i class="fas fa-snowflake"></i> Freeze Time
+                        </button>
+                        <button class="control-btn" id="reverse-btn">
+                            <i class="fas fa-backward"></i> Reverse Time
+                        </button>
+                        <button class="control-btn" id="normal-btn">
+                            <i class="fas fa-play"></i> Normal Time
+                        </button>
+                        <button class="control-btn" id="color-btn">
+                            <i class="fas fa-palette"></i> Add Color
+                        </button>
+                    </div>
+                </div>
+
+                <div class="clock-display">
+                    <div class="clock-title">The World-Clock Now Shows</div>
+                    <div id="world-clock">3:14 PM</div>
+                    <div id="current-moment">A child shares an apple with a stray dog in the park.</div>
+                    <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--time-color);">
+                        <i class="fas fa-info-circle"></i> Time now shows both the hour and a perfect moment happening somewhere in the city.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>The Keeper of Time - An Interactive Story Experience</p>
+        <p>Time, when respected, can be gentle. Every second is a story waiting to be lived, not just counted.</p>
+        <div class="footer-icons">
+            <a href="#"><i class="fas fa-clock"></i></a>
+            <a href="#"><i class="fas fa-feather-alt"></i></a>
+            <a href="#"><i class="fas fa-rainbow"></i></a>
+            <a href="#"><i class="fas fa-heart"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        // Create rain effect
+        function createRain() {
+            const rainContainer = document.getElementById('rain-container');
+            const rainCount = 100;
+            
+            for (let i = 0; i < rainCount; i++) {
+                const raindrop = document.createElement('div');
+                raindrop.className = 'raindrop';
+                
+                // Random position and animation duration
+                const left = Math.random() * 100;
+                const animationDuration = 1 + Math.random() * 2;
+                const animationDelay = Math.random() * 5;
+                const height = 20 + Math.random() * 30;
+                
+                raindrop.style.left = `${left}vw`;
+                raindrop.style.animationDuration = `${animationDuration}s`;
+                raindrop.style.animationDelay = `${animationDelay}s`;
+                raindrop.style.height = `${height}px`;
+                
+                rainContainer.appendChild(raindrop);
+            }
+        }
+
+        // Initialize the world clock with random moments
+        const moments = [
+            "A child shares an apple with a stray dog in the park.",
+            "An old man finally finishes the novel he started years ago.",
+            "Two strangers smile at each other on a crowded bus.",
+            "A baker gives the last loaf of bread to someone who needs it more.",
+            "Someone finds a lost wallet and returns it to its owner.",
+            "A couple dances in their kitchen to a song on the radio.",
+            "A student helps a classmate understand a difficult problem.",
+            "A barista remembers a regular customer's usual order.",
+            "Someone lets another person go ahead of them in line.",
+            "A person stops to admire a flower growing through a crack in the pavement."
+        ];
+
+        function updateWorldClock() {
+            const worldClock = document.getElementById('world-clock');
+            const currentMoment = document.getElementById('current-moment');
+            
+            // Generate a random time
+            const hours = Math.floor(Math.random() * 12) + 1;
+            const minutes = Math.floor(Math.random() * 60);
+            const ampm = Math.random() > 0.5 ? "PM" : "AM";
+            const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+            
+            worldClock.textContent = `${hours}:${formattedMinutes} ${ampm}`;
+            
+            // Pick a random moment
+            const randomMoment = moments[Math.floor(Math.random() * moments.length)];
+            currentMoment.textContent = randomMoment;
+        }
+
+        // Time control functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            createRain();
+            updateWorldClock();
+            
+            // Update clock every 10 seconds
+            setInterval(updateWorldClock, 10000);
+            
+            // Time slider functionality
+            const timeSlider = document.getElementById('time-slider');
+            const timeSpeedLabel = document.getElementById('time-speed-label');
+            const rainContainer = document.getElementById('rain-container');
+            const body = document.body;
+            
+            timeSlider.addEventListener('input', function() {
+                const value = parseInt(this.value);
+                let speedLabel;
+                
+                if (value < 30) {
+                    speedLabel = "Fast Time";
+                    rainContainer.classList.remove('slow-time');
+                    // Speed up rain
+                    document.querySelectorAll('.raindrop').forEach(drop => {
+                        drop.style.animationDuration = `${0.5 + (value/30)}s`;
+                    });
+                } else if (value > 70) {
+                    speedLabel = "Slow Time";
+                    rainContainer.classList.add('slow-time');
+                    // Slow down rain
+                    document.querySelectorAll('.raindrop').forEach(drop => {
+                        drop.style.animationDuration = `${3 + ((value-70)/30)*5}s`;
+                    });
+                } else {
+                    speedLabel = "Normal Time";
+                    rainContainer.classList.remove('slow-time');
+                    // Normal rain speed
+                    document.querySelectorAll('.raindrop').forEach(drop => {
+                        const originalDuration = parseFloat(drop.style.animationDuration) || 2;
+                        drop.style.animationDuration = `${1 + (value/100)}s`;
+                    });
+                }
+                
+                timeSpeedLabel.textContent = speedLabel;
+            });
+            
+            // Button functionalities
+            document.getElementById('freeze-btn').addEventListener('click', function() {
+                timeSlider.value = 100;
+                timeSpeedLabel.textContent = "Frozen Time";
+                rainContainer.classList.add('slow-time');
+                
+                // Almost stop the rain
+                document.querySelectorAll('.raindrop').forEach(drop => {
+                    drop.style.animationDuration = `10s`;
+                });
+                
+                // Change background to grayscale
+                body.style.filter = "grayscale(80%)";
+                
+                // Show alert
+                alert("Time is frozen. The world has become a still painting, just like when Zara reached the city square.");
+            });
+            
+            document.getElementById('reverse-btn').addEventListener('click', function() {
+                alert("Time flows backward for a moment... Tock-tick, the new rhythm of the world-clock.");
+                
+                // Reverse rain animation temporarily
+                document.querySelectorAll('.raindrop').forEach(drop => {
+                    drop.style.animationDirection = "reverse";
+                });
+                
+                setTimeout(() => {
+                    document.querySelectorAll('.raindrop').forEach(drop => {
+                        drop.style.animationDirection = "normal";
+                    });
+                }, 2000);
+            });
+            
+            document.getElementById('normal-btn').addEventListener('click', function() {
+                timeSlider.value = 50;
+                timeSpeedLabel.textContent = "Normal Time";
+                rainContainer.classList.remove('slow-time');
+                body.style.filter = "none";
+                
+                // Reset rain to normal
+                document.querySelectorAll('.raindrop').forEach(drop => {
+                    drop.style.animationDuration = `${1 + Math.random()}s`;
+                });
+            });
+            
+            document.getElementById('color-btn').addEventListener('click', function() {
+                // Add colorful effect
+                body.style.backgroundImage = `
+                    radial-gradient(circle at 10% 20%, rgba(255, 209, 102, 0.3) 0%, transparent 20%),
+                    radial-gradient(circle at 90% 80%, rgba(233, 69, 96, 0.3) 0%, transparent 20%),
+                    radial-gradient(circle at 50% 50%, rgba(130, 101, 167, 0.3) 0%, transparent 30%)
+                `;
+                
+                // Change rain color
+                document.querySelectorAll('.raindrop').forEach(drop => {
+                    drop.style.background = "linear-gradient(to bottom, transparent, rgba(255, 209, 102, 0.7))";
+                });
+                
+                setTimeout(() => {
+                    body.style.backgroundImage = `
+                        radial-gradient(circle at 10% 20%, rgba(133, 94, 191, 0.15) 0%, transparent 20%),
+                        radial-gradient(circle at 90% 80%, rgba(233, 69, 96, 0.1) 0%, transparent 20%)
+                    `;
+                    
+                    document.querySelectorAll('.raindrop').forEach(drop => {
+                        drop.style.background = "linear-gradient(to bottom, transparent, rgba(130, 101, 167, 0.7))";
+                    });
+                }, 5000);
+            });
+            
+            // Add scroll effect to highlight sections
+            const sections = document.querySelectorAll('.story-section');
+            
+            function checkScroll() {
+                sections.forEach(section => {
+                    const sectionTop = section.getBoundingClientRect().top;
+                    const windowHeight = window.innerHeight;
+                    
+                    if (sectionTop < windowHeight * 0.75) {
+                        section.style.borderLeftColor = `var(--accent-color)`;
+                    } else {
+                        section.style.borderLeftColor = `var(--secondary-color)`;
+                    }
+                });
+            }
+            
+            window.addEventListener('scroll', checkScroll);
+            checkScroll(); // Initial check
+        });
+    </script>
+</body>
+</html>
